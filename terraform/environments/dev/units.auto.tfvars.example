@@ -1,0 +1,26 @@
+# Rename this file to units.auto.tfvars and fill in real values.
+# Each entry provisions one fully isolated GCP project.
+
+billing_account_id = "000000-000000-000000"
+region              = "australia-southeast1"
+
+units = {
+  student-001 = {
+    project_id            = "student-001-sandbox"
+    display_name          = "Student 001 Sandbox"
+    folder_id             = "111111111111" # Students folder ID
+    monthly_budget_amount = 20
+  }
+  student-002 = {
+    project_id            = "student-002-sandbox"
+    display_name          = "Student 002 Sandbox"
+    folder_id             = "111111111111"
+    monthly_budget_amount = 20
+  }
+  course-cs101 = {
+    project_id            = "course-cs101-env"
+    display_name          = "CS101 Course Environment"
+    folder_id             = "222222222222" # Courses folder ID
+    monthly_budget_amount = 100
+  }
+}

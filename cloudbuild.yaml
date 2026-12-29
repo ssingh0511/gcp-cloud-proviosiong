@@ -1,0 +1,60 @@
+steps:
+  # Terraform: validate and plan the dev environment
+  - name: hashicorp/terraform:1.7
+    id: terraform-init
+    dir: terraform/environments/dev
+    args: ["init"]
+
+  - name: hashicorp/terraform:1.7
+    id: terraform-plan
+    dir: terraform/environments/dev
+    args: ["plan", "-out=tfplan"]
+
+  - name: hashicorp/terraform:1.7
+    id: terraform-apply
+    dir: terraform/environments/dev
+    args: ["apply", "-auto-approve", "tfplan"]
+
+  # Docker: build and push the sample app image
+  - name: gcr.io/cloud-builders/docker
+    id: docker-build
+    args:
+      - build
+      - -t
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/shared-images/sample-app:$SHORT_SHA
+      - docker/sample-app
+
+  - name: gcr.io/cloud-builders/docker
+    id: docker-push
+    args:
+      - push
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/shared-images/sample-app:$SHORT_SHA
+
+  # Docker: build and push the guardrail scan job image
+  - name: gcr.io/cloud-builders/docker
+    id: docker-build-scan
+    args:
+      - build
+      - -t
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/shared-images/guardrail-scan:$SHORT_SHA
+      - cloud-run-jobs/guardrail-scan
+
+  - name: gcr.io/cloud-builders/docker
+    id: docker-push-scan
+    args:
+      - push
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/shared-images/guardrail-scan:$SHORT_SHA
+
+  # Deploy: apply the updated image tag to GKE
+  - name: gcr.io/cloud-builders/kubectl
+    id: k8s-deploy
+    args:
+      - set
+      - image
+      - deployment/sample-app
+      - sample-app=australia-southeast1-docker.pkg.dev/$PROJECT_ID/shared-images/sample-app:$SHORT_SHA
+    env:
+      - CLOUDSDK_COMPUTE_REGION=australia-southeast1
+
+options:
+  logging: CLOUD_LOGGING_ONLY
